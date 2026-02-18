@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>箱入り娘 — 宝石の迷宮</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Noto+Serif+JP:wght@300;400&display=swap');
+
+        :root {
+            --cave-black: #0a080d;
+            --cave-deep: #13101a;
+            --cave-mid: #1e1828;
+            --cave-wall: #2a2235;
+            --cave-light: #3d3250;
+            --stone-dark: #2c2838;
+            --stone-mid: #4a4260;
+            --stone-light: #6b6080;
+            --stone-pale: #9088a8;
+            --ruby-deep: #4a0010;
+            --ruby-mid: #8b0025;
+            --ruby-core: #e0143c;
+            --ruby-hi: #ff6b8a;
+            --ruby-glow: rgba(224, 20, 60, 0.6);
+            --emerald-deep: #002a15;
+            --emerald-mid: #005c2e;
+            --emerald-core: #00b35a;
+            --emerald-hi: #6fffa8;
+            --emerald-glow: rgba(0, 179, 90, 0.5);
+            --sapphire-deep: #000e3a;
+            --sapphire-mid: #001f8b;
+            --sapphire-core: #1456e0;
+            --sapphire-hi: #7aadff;
+            --sapphire-glow: rgba(20, 86, 224, 0.5);
+            --amethyst-deep: #1a0035;
+            --amethyst-mid: #3d0070;
+            --amethyst-core: #8b2be0;
+            --amethyst-hi: #d47aff;
+            --amethyst-glow: rgba(139, 43, 224, 0.5);
+            --gold-vein: #c9a84c;
+            --gold-bright: #ffe080;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        body {
+            width: 100%;
+            min-height: 100%;
+            background: var(--cave-black);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Noto Serif JP', serif;
+            overflow-x: hidden;
+            user-select: none;
+            padding: 80px 16px 80px;
+        }
+
+        .cave-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% 0%, #1a0f28 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 20% 100%, #0d1a0a 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, #0d0a1a 0%, transparent 60%),
+                var(--cave-black);
+        }
+
+        .cave-bg::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .stalactites {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .stalagmites {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 洞窟の光る結晶 */
+        .crystal-glow {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            border-radius: 50%;
+            opacity: 0.35;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .title-wrap {
+            text-align: center;
+        }
+
+        .title-main {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.1em;
+            color: transparent;
+            background: linear-gradient(135deg, #8a6a20 0%, #e8c84a 35%, #fffacc 55%, #e8c84a 70%, #8a6a20 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            filter: drop-shadow(0 0 10px rgba(201, 168, 76, 0.8));
+        }
+
+        .title-jp {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 1.9rem;
+            font-weight: 300;
+            letter-spacing: 0.5em;
+            color: var(--stone-pale);
+            text-shadow: 0 0 20px rgba(140, 120, 180, 0.5);
+            margin-top: 2px;
+        }
+
+        .title-deco {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+            justify-content: center;
+        }
+
+        .title-deco-line {
+            height: 1px;
+            width: 50px;
+            background: linear-gradient(90deg, transparent, var(--gold-vein), transparent);
+        }
+
+        .title-deco-gem {
+            width: 7px;
+            height: 7px;
+            background: var(--ruby-core);
+            transform: rotate(45deg);
+            box-shadow: 0 0 8px var(--ruby-glow);
+        }
+
+        /* ===== ボード ===== */
+        .board-frame {
+            position: relative;
+            padding: 14px;
+            background: linear-gradient(135deg, #3a3050 0%, #252035 40%, #1a1528 100%);
+            border-radius: 8px;
+            box-shadow:
+                0 0 0 1px rgba(255, 255, 255, 0.06),
+                0 0 0 3px #080608,
+                0 8px 60px rgba(0, 0, 0, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .board-frame::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Cpath d='M20 10 Q25 40 18 80 Q28 120 15 160 Q35 200 22 240 M280 20 Q272 60 283 100 Q268 140 278 180 M10 290 Q18 330 8 370 M290 310 Q280 340 288 370' stroke='rgba(255,255,255,0.04)' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat center;
+            background-size: cover;
+            pointer-events: none;
+        }
+
+        .vein-tl,
+        .vein-tr,
+        .vein-bl,
+        .vein-br {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            pointer-events: none;
+        }
+
+        .vein-tl {
+            top: 5px;
+            left: 5px;
+            border-top: 2px solid var(--gold-vein);
+            border-left: 2px solid var(--gold-vein);
+            border-radius: 4px 0 0 0;
+            opacity: .65;
+        }
+
+        .vein-tr {
+            top: 5px;
+            right: 5px;
+            border-top: 2px solid var(--gold-vein);
+            border-right: 2px solid var(--gold-vein);
+            border-radius: 0 4px 0 0;
+            opacity: .65;
+        }
+
+        .vein-bl {
+            bottom: 5px;
+            left: 5px;
+            border-bottom: 2px solid var(--gold-vein);
+            border-left: 2px solid var(--gold-vein);
+            border-radius: 0 0 0 4px;
+            opacity: .65;
+        }
+
+        .vein-br {
+            bottom: 5px;
+            right: 5px;
+            border-bottom: 2px solid var(--gold-vein);
+            border-right: 2px solid var(--gold-vein);
+            border-radius: 0 0 4px 0;
+            opacity: .65;
+        }
+
+        #board {
+            position: relative;
+            width: calc(4*88px + 3*7px);
+            height: calc(5*88px + 4*7px);
+            background: #050308;
+            border-radius: 4px;
+            box-shadow: inset 0 4px 24px rgba(0, 0, 0, 0.95), inset 0 0 50px rgba(20, 10, 40, 0.8);
+        }
+
+        #board::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 4px;
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent calc(88px + 3px), rgba(255, 255, 255, 0.025) calc(88px+3px), rgba(255, 255, 255, 0.025) calc(88px+7px)),
+                repeating-linear-gradient(90deg, transparent, transparent calc(88px+3px), rgba(255, 255, 255, 0.025) calc(88px+3px), rgba(255, 255, 255, 0.025) calc(88px+7px));
+            pointer-events: none;
+        }
+
+        .exit-slot {
+            position: absolute;
+            bottom: -16px;
+            left: calc(1*(88px+7px));
+            width: calc(2*88px+7px);
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .exit-slot::before {
+            content: '▼ EXIT ▼';
+            font-size: 0.48rem;
+            letter-spacing: 0.3em;
+            color: var(--emerald-core);
+            opacity: 0.75;
+            text-shadow: 0 0 8px var(--emerald-glow);
+        }
+
+        /* 出口の光るライン */
+        .exit-slot::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--emerald-core), transparent);
+            opacity: 0.5;
+        }
+
+        /* ===== ブロック ===== */
+        .block {
+            position: absolute;
+            border-radius: 6px;
+            cursor: grab;
+            transition: filter 0.08s, box-shadow 0.08s;
+            overflow: hidden;
+        }
+
+        .block:active {
+            cursor: grabbing;
+        }
+
+        .block:hover {
+            filter: brightness(1.25);
+            z-index: 20;
+        }
+
+        .block.sliding {
+            transition:
+                left .12s cubic-bezier(.2, .8, .3, 1),
+                top .12s cubic-bezier(.2, .8, .3, 1),
+                filter .08s, box-shadow .08s;
+            z-index: 30;
+        }
+
+        /* 共通ハイライト */
+        .block::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 38%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, transparent 100%);
+            border-radius: 6px 6px 0 0;
+            pointer-events: none;
+        }
+
+        /* ノイズテクスチャ */
+        .block::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='88' height='88' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E");
+            border-radius: 6px;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            z-index: 1;
+        }
+
+        /* ルビー */
+        .block-musume {
+            background:
+                radial-gradient(ellipse at 35% 30%, rgba(255, 160, 180, 0.5) 0%, transparent 50%),
+                linear-gradient(135deg,
+                    var(--ruby-deep) 0%, var(--ruby-mid) 20%,
+                    var(--ruby-core) 42%, #ff2050 52%,
+                    var(--ruby-mid) 72%, var(--ruby-deep) 100%);
+            box-shadow:
+                0 0 35px var(--ruby-glow),
+                0 0 70px rgba(224, 20, 60, 0.25),
+                0 6px 20px rgba(0, 0, 0, 0.8),
+                inset 0 2px 0 rgba(255, 160, 180, 0.4),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+            animation: rubyPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes rubyPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 30px var(--ruby-glow), 0 0 60px rgba(224, 20, 60, .25), 0 6px 20px rgba(0, 0, 0, .8), inset 0 2px 0 rgba(255, 160, 180, .4);
+            }
+
+            50% {
+                box-shadow: 0 0 40px var(--ruby-glow), 0 0 75px rgba(224, 20, 60, .35), 0 6px 20px rgba(0, 0, 0, .8), inset 0 2px 0 rgba(255, 160, 180, .4);
+            }
+        }
+
+        /* エメラルド */
+        .block-v {
+            background:
+                radial-gradient(ellipse at 40% 25%, rgba(100, 255, 160, 0.35) 0%, transparent 55%),
+                linear-gradient(160deg,
+                    var(--emerald-deep) 0%, var(--emerald-mid) 28%,
+                    var(--emerald-core) 48%, #00e070 56%,
+                    var(--emerald-mid) 74%, var(--emerald-deep) 100%);
+            box-shadow:
+                0 0 18px var(--emerald-glow),
+                0 4px 16px rgba(0, 0, 0, 0.75),
+                inset 0 2px 0 rgba(100, 255, 160, 0.3),
+                inset 0 -1px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* サファイア */
+        .block-h {
+            background:
+                radial-gradient(ellipse at 35% 30%, rgba(120, 200, 255, 0.35) 0%, transparent 55%),
+                linear-gradient(120deg,
+                    var(--sapphire-deep) 0%, var(--sapphire-mid) 28%,
+                    var(--sapphire-core) 48%, #4090ff 56%,
+                    var(--sapphire-mid) 74%, var(--sapphire-deep) 100%);
+            box-shadow:
+                0 0 20px var(--sapphire-glow),
+                0 4px 16px rgba(0, 0, 0, 0.75),
+                inset 0 2px 0 rgba(120, 180, 255, 0.3),
+                inset 0 -1px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* アメジスト */
+        .block-s {
+            background:
+                radial-gradient(ellipse at 40% 28%, rgba(200, 140, 255, 0.35) 0%, transparent 55%),
+                linear-gradient(135deg,
+                    var(--amethyst-deep) 0%, var(--amethyst-mid) 28%,
+                    var(--amethyst-core) 48%, #b050ff 56%,
+                    var(--amethyst-mid) 74%, var(--amethyst-deep) 100%);
+            box-shadow:
+                0 0 16px var(--amethyst-glow),
+                0 4px 14px rgba(0, 0, 0, 0.75),
+                inset 0 2px 0 rgba(200, 130, 255, 0.3),
+                inset 0 -1px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* キラキラ */
+        .sparkle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2;
+            animation: sparkleAnim 3.5s ease-in-out infinite;
+        }
+
+        .sparkle::before,
+        .sparkle::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 1px;
+        }
+
+        .sparkle::before {
+            width: 1px;
+            height: 9px;
+            top: -3px;
+            left: 1px;
+        }
+
+        .sparkle::after {
+            width: 9px;
+            height: 1px;
+            left: -3px;
+            top: 1px;
+        }
+
+        @keyframes sparkleAnim {
+
+            0%,
+            100% {
+                opacity: 0;
+                transform: scale(.4) rotate(0deg);
+            }
+
+            50% {
+                opacity: 0.85;
+                transform: scale(1) rotate(45deg);
+            }
+        }
+
+        /* ブロックラベル共通 */
+        .blk-label {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .blk-name {
+            font-size: 0.5rem;
+            letter-spacing: 0.2em;
+            opacity: 0.5;
+            margin-top: 2px;
+        }
+
+        /* ===== コントロール ===== */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-box {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 10px 22px;
+            border-radius: 4px;
+        }
+
+        .stat-label {
+            font-size: .58rem;
+            letter-spacing: .25em;
+            color: var(--stone-pale);
+            opacity: .65;
+            display: block;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 300;
+            color: var(--gold-bright);
+            text-shadow: 0 0 14px rgba(201, 168, 76, .6);
+            min-width: 52px;
+            display: block;
+        }
+
+        .btn-reset {
+            background: none;
+            border: 1px solid var(--stone-mid);
+            color: var(--stone-pale);
+            font-family: 'Noto Serif JP', serif;
+            font-size: .73rem;
+            letter-spacing: .18em;
+            padding: 12px 26px;
+            cursor: pointer;
+            transition: all .25s;
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-reset::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--stone-dark), var(--stone-mid));
+            opacity: 0;
+            transition: opacity .25s;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--gold-vein);
+            color: var(--gold-bright);
+        }
+
+        .btn-reset:hover::before {
+            opacity: 1;
+        }
+
+        .btn-reset span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hint {
+            font-size: .58rem;
+            letter-spacing: .12em;
+            color: var(--stone-mid);
+            text-align: center;
+        }
+
+        /* ===== クリア ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 4, 9, .92);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .5s;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .clear-card {
+            position: relative;
+            background: linear-gradient(135deg, #1a1228, #0e0c18);
+            border: 1px solid rgba(201, 168, 76, .4);
+            padding: 48px 68px;
+            text-align: center;
+            border-radius: 6px;
+            box-shadow: 0 0 80px rgba(0, 0, 0, .9), 0 0 120px rgba(224, 20, 60, .12);
+            transform: translateY(24px) scale(.94);
+            transition: transform .55s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        .overlay.active .clear-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .clear-card::before {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border: 1px solid rgba(201, 168, 76, .12);
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .clear-gem-row {
+            font-size: 2.4rem;
+            margin-bottom: 14px;
+            letter-spacing: .2em;
+        }
+
+        .clear-gem-row span {
+            display: inline-block;
+            animation: gemSpin 3s linear infinite;
+        }
+
+        .clear-gem-row span:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .clear-gem-row span:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        @keyframes gemSpin {
+            0% {
+                filter: hue-rotate(0deg) drop-shadow(0 0 8px rgba(224, 20, 60, .9));
+            }
+
+            33% {
+                filter: hue-rotate(120deg) drop-shadow(0 0 8px rgba(0, 179, 90, .9));
+            }
+
+            66% {
+                filter: hue-rotate(240deg) drop-shadow(0 0 8px rgba(20, 86, 224, .9));
+            }
+
+            100% {
+                filter: hue-rotate(360deg) drop-shadow(0 0 8px rgba(224, 20, 60, .9));
+            }
+        }
+
+        .clear-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.5rem;
+            color: transparent;
+            background: linear-gradient(135deg, #8a6a20, #ffe080, #8a6a20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            letter-spacing: .1em;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 8px rgba(201, 168, 76, .6));
+        }
+
+        .clear-sub {
+            color: var(--ruby-hi);
+            font-size: .8rem;
+            letter-spacing: .3em;
+            margin-bottom: 18px;
+            text-shadow: 0 0 10px var(--ruby-glow);
+        }
+
+        .clear-moves {
+            color: var(--stone-pale);
+            font-size: .9rem;
+            letter-spacing: .1em;
+            margin-bottom: 30px;
+        }
+
+        .clear-moves strong {
+            color: var(--gold-bright);
+            font-size: 1.7rem;
+            font-weight: 300;
+            text-shadow: 0 0 12px rgba(201, 168, 76, .6);
+        }
+
+        #particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        .particle {
+            position: absolute;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            animation: gemFall linear forwards;
+        }
+
+        @keyframes gemFall {
+            0% {
+                transform: translateY(-30px) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(720deg) scale(.4);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="cave-bg"></div>
+
+    <!-- 洞窟の光る結晶（背景装飾） -->
+    <div class="crystal-glow"
+        style="width:200px;height:200px;top:10%;left:5%;background:radial-gradient(circle,rgba(0,179,90,0.08),transparent);animation-delay:0s;">
+    </div>
+    <div class="crystal-glow"
+        style="width:160px;height:160px;top:30%;right:8%;background:radial-gradient(circle,rgba(20,86,224,0.08),transparent);animation-delay:1.5s;">
+    </div>
+    <div class="crystal-glow"
+        style="width:120px;height:120px;bottom:20%;left:10%;background:radial-gradient(circle,rgba(139,43,224,0.08),transparent);animation-delay:0.8s;">
+    </div>
+    <div class="crystal-glow"
+        style="width:180px;height:180px;bottom:15%;right:5%;background:radial-gradient(circle,rgba(201,168,76,0.06),transparent);animation-delay:2s;">
+    </div>
+
+    <!-- 鍾乳石（天井） -->
+    <svg class="stalactites" viewBox="0 0 1400 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+            d="M0,0 L0,35 Q40,90 80,20 Q110,85 150,18 Q190,95 230,12 Q270,88 310,22 Q355,90 395,8 Q430,85 470,20 Q510,92 555,14 Q595,88 635,22 Q675,90 715,6 Q750,86 790,18 Q835,92 875,10 Q910,85 955,20 Q995,92 1035,12 Q1075,88 1115,22 Q1155,90 1195,8 Q1235,86 1275,20 Q1315,90 1360,15 L1400,8 L1400,0 Z"
+            fill="#0a080d" />
+        <path
+            d="M0,0 L0,18 Q50,65 100,10 Q140,62 185,8 Q230,70 275,6 Q315,68 360,12 Q405,72 450,5 Q490,68 535,14 Q580,72 625,6 Q665,65 715,15 Q760,72 805,5 Q845,68 890,15 Q935,70 980,6 Q1020,65 1065,18 Q1110,72 1155,8 Q1195,66 1240,15 Q1285,70 1330,8 L1400,0 Z"
+            fill="#13101a" opacity="0.7" />
+    </svg>
+
+    <!-- 鍾乳石（床） -->
+    <svg class="stalagmites" viewBox="0 0 1400 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+            d="M0,100 L0,65 Q40,15 80,80 Q115,22 155,85 Q195,10 235,78 Q275,18 315,88 Q355,12 395,82 Q430,20 470,90 Q510,8 555,85 Q595,22 635,80 Q675,10 720,88 Q760,18 800,82 Q840,12 880,90 Q920,8 960,85 Q1000,20 1040,80 Q1080,12 1120,88 Q1160,18 1200,82 Q1240,10 1280,88 Q1315,20 1360,82 L1400,92 L1400,100 Z"
+            fill="#0a080d" />
+    </svg>
+
+    <div class="container">
+        <div class="title-wrap">
+            <div class="title-main">Gem Cave Puzzle</div>
+            <div class="title-jp">箱入り娘</div>
+            <div class="title-deco">
+                <div class="title-deco-line"></div>
+                <div class="title-deco-gem"></div>
+                <div class="title-deco-line"></div>
+            </div>
+        </div>
+
+        <div class="board-frame">
+            <div class="vein-tl"></div>
+            <div class="vein-tr"></div>
+            <div class="vein-bl"></div>
+            <div class="vein-br"></div>
+            <div id="board">
+                <div class="exit-slot"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="stat-box">
+                <span class="stat-label">手 数</span>
+                <span class="stat-value" id="moves">0</span>
+            </div>
+            <button class="btn-reset" onclick="resetGame()"><span>✦ 最初から ✦</span></button>
+        </div>
+
+        <div class="hint">ドラッグで移動 · 赤いルビーを下の出口へ</div>
+    </div>
+
+    <div class="overlay" id="overlay">
+        <div id="particles"></div>
+        <div class="clear-card">
+            <div class="clear-gem-row"><span>💎</span><span>🔴</span><span>💎</span></div>
+            <div class="clear-title">Escaped!</div>
+            <div class="clear-sub">娘 が 脱 出 し た</div>
+            <div class="clear-moves"><strong id="finalMoves">0</strong> 手で解きました</div>
+            <button class="btn-reset" onclick="resetGame()"><span>✦ もう一度 ✦</span></button>
+        </div>
+    </div>
+
+    <script>
+        const CELL = 88, GAP = 7;
+
+        const INITIAL_LAYOUT = [
+            { id: 'musume', type: 'musume', col: 1, row: 0, w: 2, h: 2 },
+            { id: 'v1', type: 'v', col: 0, row: 0, w: 1, h: 2 },
+            { id: 'v2', type: 'v', col: 3, row: 0, w: 1, h: 2 },
+            { id: 'v3', type: 'v', col: 0, row: 2, w: 1, h: 2 },
+            { id: 'v4', type: 'v', col: 3, row: 2, w: 1, h: 2 },
+            { id: 'h1', type: 'h', col: 1, row: 2, w: 2, h: 1 },
+            { id: 's1', type: 's', col: 1, row: 3, w: 1, h: 1 },
+            { id: 's2', type: 's', col: 2, row: 3, w: 1, h: 1 },
+            { id: 's3', type: 's', col: 0, row: 4, w: 1, h: 1 },
+            { id: 's4', type: 's', col: 3, row: 4, w: 1, h: 1 },
+        ];
+
+        let blocks = [], moves = 0, drag = null, cleared = false;
+        const px = c => c * (CELL + GAP);
+
+        // カット面SVG生成
+        function facetSVG(type, w, h) {
+            const pw = w * CELL + (w - 1) * GAP, ph = h * CELL + (h - 1) * GAP;
+            const cx = pw / 2, cy = ph / 2;
+            let paths = '';
+            if (type === 'musume') {
+                const r = Math.min(pw, ph) * 0.42;
+                const pts = Array.from({ length: 6 }, (_, i) => {
+                    const a = i * 60 - 90; return `${cx + r * Math.cos(a * Math.PI / 180)},${cy + r * Math.sin(a * Math.PI / 180)}`;
+                }).join(' ');
+                paths = `
+      <polygon points="${pts}" fill="none" stroke="rgba(255,160,180,0.22)" stroke-width="1.2"/>
+      ${Array.from({ length: 6 }, (_, i) => { const a = i * 60 - 90; return `<line x1="${cx}" y1="${cy}" x2="${cx + r * Math.cos(a * Math.PI / 180)}" y2="${cy + r * Math.sin(a * Math.PI / 180)}" stroke="rgba(255,200,210,0.1)" stroke-width="1"/>` }).join('')}
+      <circle cx="${pw * 0.22}" cy="${ph * 0.18}" r="2" fill="rgba(255,210,220,0.7)"/>
+      <circle cx="${pw * 0.72}" cy="${ph * 0.28}" r="1.2" fill="rgba(255,200,215,0.5)"/>
+    `;
+            } else if (type === 'v') {
+                const m = 14;
+                paths = `
+      <polygon points="${m},${m} ${pw - m},${m} ${pw - m},${ph - m} ${m},${ph - m}" fill="none" stroke="rgba(100,255,160,0.18)" stroke-width="1.2"/>
+      <line x1="${cx}" y1="${m}" x2="${cx}" y2="${ph - m}" stroke="rgba(100,255,160,0.1)" stroke-width="1"/>
+      <line x1="${m}" y1="${cy}" x2="${pw - m}" y2="${cy}" stroke="rgba(100,255,160,0.1)" stroke-width="1"/>
+      <circle cx="${pw * 0.3}" cy="${ph * 0.2}" r="1.5" fill="rgba(100,255,160,0.6)"/>
+    `;
+            } else if (type === 'h') {
+                const m = 12;
+                paths = `
+      <polygon points="${m},${m} ${pw - m},${m} ${pw - m},${ph - m} ${m},${ph - m}" fill="none" stroke="rgba(120,180,255,0.18)" stroke-width="1.2"/>
+      <line x1="${cx}" y1="${m}" x2="${cx}" y2="${ph - m}" stroke="rgba(120,180,255,0.1)" stroke-width="1"/>
+      <line x1="${m}" y1="${cy}" x2="${pw - m}" y2="${cy}" stroke="rgba(120,180,255,0.1)" stroke-width="1"/>
+      <circle cx="${pw * 0.25}" cy="${ph * 0.22}" r="1.5" fill="rgba(150,200,255,0.6)"/>
+    `;
+            } else {
+                const r = Math.min(pw, ph) * 0.38;
+                paths = `
+      <polygon points="${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}" fill="none" stroke="rgba(200,130,255,0.25)" stroke-width="1.5"/>
+      <line x1="${cx}" y1="${cy - r}" x2="${cx}" y2="${cy + r}" stroke="rgba(200,130,255,0.1)" stroke-width="1"/>
+      <line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="rgba(200,130,255,0.1)" stroke-width="1"/>
+      <circle cx="${pw * 0.28}" cy="${ph * 0.2}" r="1.5" fill="rgba(210,150,255,0.7)"/>
+    `;
+            }
+            return `<svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2" viewBox="0 0 ${pw} ${ph}" xmlns="http://www.w3.org/2000/svg">${paths}</svg>`;
+        }
+
+        function mkBlock(b) {
+            const el = document.createElement('div');
+            el.id = `blk-${b.id}`;
+            el.className = `block block-${b.type}`;
+            const pw = b.w * CELL + (b.w - 1) * GAP, ph = b.h * CELL + (b.h - 1) * GAP;
+            el.style.cssText = `left:${px(b.col)}px;top:${px(b.row)}px;width:${pw}px;height:${ph}px;`;
+
+            // カット面
+            el.innerHTML = facetSVG(b.type, b.w, b.h);
+
+            // キラキラ（タイプ別）
+            const sparkles = {
+                musume: [[15, 20, 0], [75, 30, 1.2], [40, 70, 2.0], [60, 55, 0.6]],
+                v: [[25, 18, 0.5], [65, 65, 1.8]],
+                h: [[18, 25, 0], [72, 55, 1.4]],
+                s: [[22, 20, 0.3]],
+            }[b.type] || [];
+
+            sparkles.forEach(([lp, tp, delay]) => {
+                const s = document.createElement('div');
+                s.className = 'sparkle';
+                s.style.cssText = `left:${lp}%;top:${tp}%;animation-delay:${delay}s;`;
+                el.appendChild(s);
+            });
+
+            // ルビーのみラベル表示
+            if (b.type === 'musume') {
+                const lbl = document.createElement('div');
+                lbl.className = 'blk-label';
+                lbl.innerHTML = `<span style="font-family:'Noto Serif JP';font-size:2rem;color:rgba(255,220,225,0.95);text-shadow:0 0 14px rgba(255,80,110,0.9),0 2px 4px rgba(0,0,0,.8)">娘</span><span class="blk-name" style="color:rgba(255,180,190,.6)">RUBY</span>`;
+                el.appendChild(lbl);
+            }
+
+            el.addEventListener('mousedown', e => startDrag(e, b.id));
+            el.addEventListener('touchstart', e => startDrag(e, b.id), { passive: false });
+            return el;
+        }
+
+        function renderBlocks() {
+            const board = document.getElementById('board');
+            board.querySelectorAll('.block').forEach(e => e.remove());
+            blocks.forEach(b => board.appendChild(mkBlock(b)));
+        }
+
+        function occ(excId) {
+            const g = {};
+            blocks.forEach(b => {
+                if (b.id === excId) return;
+                for (let r = b.row; r < b.row + b.h; r++)
+                    for (let c = b.col; c < b.col + b.w; c++)
+                        g[`${c},${r}`] = 1;
+            });
+            return g;
+        }
+
+        function fits(b, nc, nr, g) {
+            if (nc < 0 || nr < 0 || nc + b.w > 4 || nr + b.h > 5) return false;
+            for (let r = nr; r < nr + b.h; r++)
+                for (let c = nc; c < nc + b.w; c++)
+                    if (g[`${c},${r}`]) return false;
+            return true;
+        }
+
+        function startDrag(e, id) {
+            if (cleared) return;
+            e.preventDefault();
+            const b = blocks.find(x => x.id === id);
+            const board = document.getElementById('board');
+            const rect = board.getBoundingClientRect();
+            const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+            const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+            const g = occ(id);
+
+            // 各方向に何マス動けるかチェック（最大2マス）
+            let maxL = 0, maxR = 0, maxU = 0, maxD = 0;
+            for (let i = 1; i <= 2; i++) {
+                if (fits(b, b.col - i, b.row, g)) maxL = i; else break;
+            }
+            for (let i = 1; i <= 2; i++) {
+                if (fits(b, b.col + i, b.row, g)) maxR = i; else break;
+            }
+            for (let i = 1; i <= 2; i++) {
+                if (fits(b, b.col, b.row - i, g)) maxU = i; else break;
+            }
+            for (let i = 1; i <= 2; i++) {
+                if (fits(b, b.col, b.row + i, g)) maxD = i; else break;
+            }
+
+            drag = {
+                id, b, g, ox: cx, oy: cy, bx: px(b.col), by: px(b.row),
+                maxL, maxR, maxU, maxD,
+                curX: px(b.col), curY: px(b.row), moved: false,
+            };
+            document.getElementById(`blk-${id}`).classList.add('sliding');
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('mouseleave', endDrag); // 画面外に出たら終了
+            document.addEventListener('touchmove', onDrag, { passive: false });
+            document.addEventListener('touchend', endDrag);
+            document.addEventListener('touchcancel', endDrag); // タッチキャンセル時も終了
+        }
+
+        function onDrag(e) {
+            if (!drag) return;
+            e.preventDefault();
+            const board = document.getElementById('board');
+            const rect = board.getBoundingClientRect();
+            const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+            const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+
+            const { b, bx, by, ox, oy, g } = drag;
+
+            // マウスの元位置からの総移動量
+            const totalDx = cx - ox;
+            const totalDy = cy - oy;
+
+            // 希望する目標グリッド位置
+            let desiredCol = b.col + Math.round(totalDx / (CELL + GAP));
+            let desiredRow = b.row + Math.round(totalDy / (CELL + GAP));
+
+            // 範囲内にクランプ
+            desiredCol = Math.max(0, Math.min(4 - b.w, desiredCol));
+            desiredRow = Math.max(0, Math.min(5 - b.h, desiredRow));
+
+            const deltaCol = desiredCol - b.col;
+            const deltaRow = desiredRow - b.row;
+
+            let finalCol = b.col;
+            let finalRow = b.row;
+
+            // 経路1: まず横方向に段階的に移動
+            if (deltaCol !== 0) {
+                const step = deltaCol > 0 ? 1 : -1;
+                for (let i = step; Math.abs(i) <= Math.abs(deltaCol); i += step) {
+                    const testCol = b.col + i;
+                    if (fits(b, testCol, b.row, g)) {
+                        finalCol = testCol;
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            // 横移動した位置から、縦方向に段階的に移動
+            if (deltaRow !== 0) {
+                const step = deltaRow > 0 ? 1 : -1;
+                for (let i = step; Math.abs(i) <= Math.abs(deltaRow); i += step) {
+                    const testRow = b.row + i;
+                    if (fits(b, finalCol, testRow, g)) {
+                        finalRow = testRow;
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            // 経路2: まず縦方向に移動してから横方向（比較用）
+            let altCol = b.col;
+            let altRow = b.row;
+
+            if (deltaRow !== 0) {
+                const step = deltaRow > 0 ? 1 : -1;
+                for (let i = step; Math.abs(i) <= Math.abs(deltaRow); i += step) {
+                    const testRow = b.row + i;
+                    if (fits(b, b.col, testRow, g)) {
+                        altRow = testRow;
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            if (deltaCol !== 0) {
+                const step = deltaCol > 0 ? 1 : -1;
+                for (let i = step; Math.abs(i) <= Math.abs(deltaCol); i += step) {
+                    const testCol = b.col + i;
+                    if (fits(b, testCol, altRow, g)) {
+                        altCol = testCol;
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            // 2つの経路のうち、目標位置により近い方を選択
+            const dist1 = Math.abs(finalCol - desiredCol) + Math.abs(finalRow - desiredRow);
+            const dist2 = Math.abs(altCol - desiredCol) + Math.abs(altRow - desiredRow);
+
+            if (dist2 < dist1) {
+                finalCol = altCol;
+                finalRow = altRow;
+            }
+
+            const el = document.getElementById(`blk-${drag.id}`);
+            const targetX = px(finalCol);
+            const targetY = px(finalRow);
+
+            el.style.left = targetX + 'px';
+            el.style.top = targetY + 'px';
+            drag.curX = targetX;
+            drag.curY = targetY;
+
+            if (finalCol !== b.col || finalRow !== b.row) {
+                drag.moved = true;
+            }
+        }
+
+        function endDrag() {
+            if (!drag) return;
+            document.removeEventListener('mousemove', onDrag);
+            document.removeEventListener('mouseup', endDrag);
+            document.removeEventListener('mouseleave', endDrag);
+            document.removeEventListener('touchmove', onDrag);
+            document.removeEventListener('touchend', endDrag);
+            document.removeEventListener('touchcancel', endDrag);
+            const { id, b, curX, curY, bx, by, moved, g } = drag;
+            const el = document.getElementById(`blk-${id}`);
+            if (!moved) {
+                el.style.left = bx + 'px'; el.style.top = by + 'px';
+                el.classList.remove('sliding'); drag = null; return;
+            }
+
+            // 現在位置に最も近いグリッドセルにスナップ
+            let nc = Math.round((curX + CELL / 2) / (CELL + GAP));
+            let nr = Math.round((curY + CELL / 2) / (CELL + GAP));
+
+            // 範囲内にクランプ
+            nc = Math.max(0, Math.min(4 - b.w, nc));
+            nr = Math.max(0, Math.min(5 - b.h, nr));
+
+            // その位置が有効かチェック
+            if (!fits(b, nc, nr, g)) {
+                // 無効な場合、ユーザーの意図した方向で可能な限り移動
+                const deltaCol = nc - b.col;
+                const deltaRow = nr - b.row;
+
+                let bestCol = b.col;
+                let bestRow = b.row;
+
+                // 経路1: まず横方向に最大限移動
+                if (deltaCol !== 0) {
+                    const step = deltaCol > 0 ? 1 : -1;
+                    for (let i = step; Math.abs(i) <= Math.abs(deltaCol); i += step) {
+                        const testCol = b.col + i;
+                        if (fits(b, testCol, b.row, g)) {
+                            bestCol = testCol;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+
+                // 横移動した位置から、縦方向に最大限移動
+                if (deltaRow !== 0) {
+                    const step = deltaRow > 0 ? 1 : -1;
+                    for (let i = step; Math.abs(i) <= Math.abs(deltaRow); i += step) {
+                        const testRow = b.row + i;
+                        if (fits(b, bestCol, testRow, g)) {
+                            bestRow = testRow;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+
+                // 経路2: まず縦方向に移動してから横方向（比較用）
+                let altCol = b.col;
+                let altRow = b.row;
+
+                if (deltaRow !== 0) {
+                    const step = deltaRow > 0 ? 1 : -1;
+                    for (let i = step; Math.abs(i) <= Math.abs(deltaRow); i += step) {
+                        const testRow = b.row + i;
+                        if (fits(b, b.col, testRow, g)) {
+                            altRow = testRow;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+
+                if (deltaCol !== 0) {
+                    const step = deltaCol > 0 ? 1 : -1;
+                    for (let i = step; Math.abs(i) <= Math.abs(deltaCol); i += step) {
+                        const testCol = b.col + i;
+                        if (fits(b, testCol, altRow, g)) {
+                            altCol = testCol;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+
+                // 2つの経路のうち、目標位置により近い方を選択
+                const dist1 = Math.abs(bestCol - nc) + Math.abs(bestRow - nr);
+                const dist2 = Math.abs(altCol - nc) + Math.abs(altRow - nr);
+
+                if (dist2 < dist1) {
+                    nc = altCol;
+                    nr = altRow;
+                } else {
+                    nc = bestCol;
+                    nr = bestRow;
+                }
+            }
+
+            const didMove = (nc !== b.col || nr !== b.row);
+            b.col = nc;
+            b.row = nr;
+            el.style.left = px(nc) + 'px';
+            el.style.top = px(nr) + 'px';
+
+            if (didMove) {
+                moves++;
+                document.getElementById('moves').textContent = moves;
+                checkWin();
+            }
+
+            setTimeout(() => el.classList.remove('sliding'), 130);
+            drag = null;
+        }
+
+        function checkWin() {
+            const m = blocks.find(b => b.id === 'musume');
+            if (m.col === 1 && m.row === 3) setTimeout(showClear, 280);
+        }
+
+        function showClear() {
+            cleared = true;
+            document.getElementById('finalMoves').textContent = moves;
+            document.getElementById('overlay').classList.add('active');
+            launchGems();
+        }
+
+        function launchGems() {
+            const c = document.getElementById('particles');
+            c.innerHTML = '';
+            const colors = ['#e0143c', '#ff6b8a', '#00b35a', '#6fffa8', '#1456e0', '#7aadff', '#8b2be0', '#d47aff', '#c9a84c', '#ffe080'];
+            for (let i = 0; i < 90; i++) {
+                setTimeout(() => {
+                    const p = document.createElement('div');
+                    p.className = 'particle';
+                    const col = colors[Math.floor(Math.random() * colors.length)];
+                    const sz = 6 + Math.random() * 12;
+                    p.style.cssText = `
+        left:${Math.random() * 100}vw;top:0;
+        background:${col};
+        width:${sz}px;height:${sz}px;
+        box-shadow:0 0 ${sz}px ${col};
+        animation-duration:${1.8 + Math.random() * 2}s;
+        animation-delay:${Math.random() * 0.5}s;
+      `;
+                    c.appendChild(p);
+                    setTimeout(() => p.remove(), 4000);
+                }, i * 22);
+            }
+        }
+
+        function resetGame() {
+            blocks = INITIAL_LAYOUT.map(b => ({ ...b }));
+            moves = 0; cleared = false;
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('overlay').classList.remove('active');
+            renderBlocks();
+        }
+
+        resetGame();
+    </script>
+</body>
+
+</html>
